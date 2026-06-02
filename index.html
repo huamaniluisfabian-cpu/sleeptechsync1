@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Sleep Tech Sync</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#EFF6FF; --bg2:#DBEAFE; --card:#FFFFFF;
+  --border:#BFDBFE; --border2:#93C5FD;
+  --accent:#2563EB; --accent2:#7C3AED;
+  --accent3:#059669; --accent4:#D97706;
+  --text:#0F172A; --text2:#1E3A5F; --muted:#64748B;
+  --danger:#DC2626; --snore:#F59E0B;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  background:#CBD5E1;
+  font-family:'Plus Jakarta Sans','Segoe UI Emoji','Segoe UI',sans-serif;
+  min-height:100vh;
+  display:flex;justify-content:center;align-items:flex-start;
+  padding:24px 0;
+}
+.phone{
+  width:390px;background:var(--bg);border-radius:40px;overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,0.22),0 0 0 1px rgba(0,0,0,0.08);
+  display:flex;flex-direction:column;min-height:780px;
+}
+@media(max-width:440px){
+  body{padding:0;background:var(--bg);}
+  .phone{width:100vw;border-radius:0;box-shadow:none;min-height:100vh;}
+}
+
+/* SCREENS */
+.screen{display:none;flex:1;overflow-y:auto;padding-bottom:72px;}
+.screen.active{display:block;}
+
+/* BOTTOM NAV */
+.bnav{
+  position:sticky;bottom:0;width:100%;
+  background:rgba(239,246,255,0.97);
+  border-top:1px solid var(--border);
+  display:flex;padding:8px 0 14px;
+  flex-shrink:0;
+}
+.ni{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;gap:3px;cursor:pointer;
+  color:var(--muted);font-size:10px;font-weight:600;
+  transition:color 0.18s;padding:4px 2px;
+  user-select:none;
+}
+.ni.active{color:var(--accent);}
+.ni-icon{font-size:20px;line-height:1;}
+
+/* HEADER */
+.hdr{padding:18px 18px 10px;display:flex;justify-content:space-between;align-items:center;}
+.logorow{display:flex;align-items:center;gap:10px;}
+.logodot{
+  width:36px;height:36px;border-radius:11px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 4px 12px rgba(37,99,235,0.3);flex-shrink:0;
+}
+.logoname{font-size:15px;font-weight:800;color:var(--text2);letter-spacing:-0.3px;}
+.logosub{font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;}
+
+/* SECTION TITLE */
+.st{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.6px;padding:0 18px;margin:12px 0 8px;font-family:'JetBrains Mono',monospace;}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;margin:0 14px 10px;box-shadow:0 2px 8px rgba(37,99,235,0.06);}
+
+/* HERO */
+.hero{
+  margin:0 14px 10px;
+  background:linear-gradient(140deg,#1D4ED8 0%,#2563EB 60%,#3B82F6 100%);
+  border-radius:22px;padding:20px;
+  box-shadow:0 8px 28px rgba(37,99,235,0.28);
+  position:relative;overflow:hidden;
+}
+.hero::after{content:'';position:absolute;top:-28px;right:-28px;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,0.07);}
+.hero::before{content:'';position:absolute;bottom:-32px;left:-16px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,0.05);}
+.hero-date{font-size:9px;color:rgba(255,255,255,0.6);letter-spacing:1px;text-transform:uppercase;font-family:'JetBrains Mono',monospace;margin-bottom:6px;}
+.hero-val{font-size:36px;font-weight:800;color:#fff;line-height:1;margin-bottom:4px;}
+.hero-lbl{font-size:11px;color:rgba(255,255,255,0.7);margin-bottom:12px;}
+.pills{display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1;}
+.pill{background:rgba(255,255,255,0.16);border-radius:20px;padding:4px 10px;font-size:11px;color:#fff;font-weight:500;}
+
+/* METRICS — 2x2 grid fijo */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 14px 10px;}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px;box-shadow:0 2px 6px rgba(37,99,235,0.05);display:flex;flex-direction:column;gap:4px;min-width:0;}
+.mc-ico{font-size:18px;line-height:1;}
+.mc-val{font-size:19px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1.1;word-break:break-word;}
+.mc-unit{font-size:10px;color:var(--muted);font-weight:400;font-family:'Plus Jakarta Sans',sans-serif;}
+.mc-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.9px;font-weight:700;}
+
+/* SNORE LOG */
+.snore-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bg2);}
+.snore-row:last-child{border-bottom:none;padding-bottom:0;}
+.snore-time{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);width:50px;flex-shrink:0;}
+.snore-bg{flex:1;height:7px;background:var(--bg2);border-radius:4px;overflow:hidden;}
+.snore-fill{height:100%;background:var(--snore);border-radius:4px;}
+.snore-db{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--snore);font-weight:600;width:44px;text-align:right;flex-shrink:0;}
+
+/* WEEK GRID */
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 14px 10px;}
+.wstat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;box-shadow:0 2px 6px rgba(37,99,235,0.05);}
+.wlbl{font-size:9px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.9px;margin-bottom:5px;}
+.wval{font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+/* MODE TOGGLE */
+.mtoggle{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 14px 10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:5px;box-shadow:0 2px 6px rgba(37,99,235,0.05);}
+.mbtn{padding:11px 6px;border-radius:12px;border:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--muted);background:transparent;transition:all 0.18s;white-space:nowrap;}
+.mbtn.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(37,99,235,0.3);}
+
+/* SENSOR GRID */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 14px 10px;}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px;box-shadow:0 2px 6px rgba(37,99,235,0.05);min-width:0;}
+.sc-full{grid-column:span 2;}
+.sc-name{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:7px;}
+.sc-val{font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace;line-height:1;}
+.sc-unit{font-size:10px;color:var(--muted);font-weight:400;font-family:'Plus Jakarta Sans',sans-serif;}
+.sc-st{font-size:10px;margin-top:5px;color:var(--muted);font-weight:500;}
+
+/* DB METER */
+.db-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.db-bg{flex:1;height:14px;background:var(--bg2);border-radius:7px;overflow:hidden;position:relative;}
+.db-fill{height:100%;border-radius:7px;transition:width 0.15s,background 0.15s;}
+.db-thr{position:absolute;top:0;bottom:0;width:2px;background:var(--danger);opacity:0.75;transition:left 0.2s;}
+.db-num{font-size:13px;font-family:'JetBrains Mono',monospace;font-weight:700;min-width:50px;text-align:right;transition:color 0.15s;}
+
+/* SNORE STATUS */
+.sst{display:flex;align-items:center;gap:8px;padding:10px 13px;border-radius:12px;font-size:12px;font-weight:700;transition:background 0.3s;}
+.sst.quiet{background:#ECFDF5;color:var(--accent3);}
+.sst.snoring{background:#FFFBEB;color:var(--accent4);animation:spulse 0.9s ease infinite;}
+@keyframes spulse{0%,100%{opacity:1;}50%{opacity:0.5;}}
+
+/* THRESHOLD TICKS */
+.thr-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.thr-lbl{font-size:11px;color:var(--muted);font-weight:600;width:66px;flex-shrink:0;}
+.thr-ticks{display:flex;gap:3px;flex:1;}
+.ttick{flex:1;padding:5px 1px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);text-align:center;font-size:11px;color:var(--muted);font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'JetBrains Mono',monospace;}
+.ttick.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.thr-val{font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:700;min-width:44px;text-align:right;}
+
+/* BT */
+.bt-dev{display:flex;align-items:center;gap:11px;padding:12px;background:var(--bg2);border-radius:13px;border:1px solid var(--border);margin-bottom:10px;cursor:pointer;transition:background 0.15s;}
+.bt-dev:hover{background:#c7d7f5;}
+.bt-ico{width:36px;height:36px;border-radius:10px;background:rgba(37,99,235,0.1);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.bt-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.bt-con{background:#DCFCE7;color:var(--accent3);}
+.bt-dis{background:var(--bg2);color:var(--muted);}
+.scan-btn{width:100%;padding:11px;border-radius:12px;border:1.5px dashed var(--border2);background:transparent;color:var(--accent);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background 0.15s;}
+.scan-btn:hover{background:rgba(37,99,235,0.05);}
+
+/* MAIN BTN */
+.main-btn{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 14px 12px;width:calc(100% - 28px);padding:16px;border-radius:17px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;font-weight:800;transition:all 0.18s;}
+.main-btn.go{background:var(--accent);color:#fff;box-shadow:0 6px 20px rgba(37,99,235,0.35);}
+.main-btn.stop{background:#FEE2E2;color:var(--danger);border:1.5px solid #FECACA;box-shadow:none;}
+
+/* LIVE BADGE */
+.live{display:none;align-items:center;gap:5px;background:#FEE2E2;padding:4px 10px;border-radius:20px;}
+.live.show{display:flex;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:ldot 1.1s ease infinite;}
+@keyframes ldot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.3;transform:scale(0.75);}}
+.live-txt{font-size:11px;color:var(--danger);font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+/* MOVEMENT TAG */
+.mov-tag{display:inline-block;font-size:12px;font-weight:700;padding:5px 12px;border-radius:10px;margin-top:6px;}
+.mov-tag.yes{background:#ECFDF5;color:var(--accent3);}
+.mov-tag.no{background:var(--bg2);color:var(--muted);}
+
+/* HISTORY */
+.hitem{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px 14px;margin:0 14px 9px;display:flex;align-items:flex-start;gap:12px;box-shadow:0 2px 6px rgba(37,99,235,0.05);}
+.hdate{background:var(--bg2);border-radius:10px;padding:8px 9px;text-align:center;min-width:44px;flex-shrink:0;}
+.hday{font-size:21px;font-weight:800;color:var(--accent);line-height:1;}
+.hmonth{font-size:9px;color:var(--muted);text-transform:uppercase;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.hbadge{font-size:9px;padding:2px 7px;border-radius:7px;font-weight:700;display:inline-block;}
+.hrow{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0;}
+.htag{font-size:11px;color:var(--muted);font-weight:500;}
+
+/* SETTINGS */
+.sitem{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:13px;margin:0 14px 8px;padding:13px;box-shadow:0 2px 6px rgba(37,99,235,0.04);}
+.sico{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+.sname{font-size:13px;font-weight:700;color:var(--text2);}
+.ssub{font-size:10px;color:var(--muted);margin-top:1px;}
+.tog{width:42px;height:24px;border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;border:none;outline:none;}
+.tog.on{background:var(--accent);}
+.tog.off{background:#CBD5E1;}
+.tog-th{width:18px;height:18px;border-radius:50%;background:#fff;position:absolute;top:3px;transition:left 0.18s;box-shadow:0 1px 4px rgba(0,0,0,0.18);pointer-events:none;}
+.tog.on .tog-th{left:21px;}
+.tog.off .tog-th{left:3px;}
+
+/* INFOBOX */
+.infobox{background:#EFF6FF;border:1px solid var(--border2);border-radius:12px;padding:11px 13px;margin:0 14px 10px;font-size:11px;color:var(--muted);line-height:1.7;}
+.infobox code{font-family:'JetBrains Mono',monospace;color:var(--accent);}
+
+/* ABOUT */
+.about-card{margin:0 14px 14px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;text-align:center;box-shadow:0 2px 8px rgba(37,99,235,0.06);}
+
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(15,23,42,0.6);z-index:999;display:flex;align-items:center;justify-content:center;padding:18px;}
+.modal-box{background:#fff;border-radius:24px;padding:26px 20px;max-width:330px;width:100%;box-shadow:0 24px 64px rgba(0,0,0,0.2);animation:popIn 0.28s cubic-bezier(.34,1.56,.64,1);}
+@keyframes popIn{from{transform:scale(0.88);opacity:0;}to{transform:scale(1);opacity:1;}}
+.modal-ico{font-size:42px;text-align:center;margin-bottom:12px;}
+.modal-title{font-size:19px;font-weight:800;color:var(--text2);text-align:center;margin-bottom:10px;}
+.demo-banner{background:#FEF3C7;border:1px solid #FDE68A;border-radius:10px;padding:9px 12px;text-align:center;font-size:12px;font-weight:700;color:#92400E;margin-bottom:13px;}
+.modal-desc{font-size:12px;color:var(--muted);text-align:center;line-height:1.65;margin-bottom:14px;}
+.modal-credit{background:var(--bg2);border-radius:13px;padding:13px;margin-bottom:16px;}
+.modal-credit p{font-size:11px;color:var(--muted);text-align:center;line-height:1.85;}
+.modal-credit strong{color:var(--text2);font-weight:700;}
+.modal-btn{width:100%;padding:14px;background:var(--accent);color:#fff;border:none;border-radius:13px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(37,99,235,0.3);}
+.modal-btn:hover{opacity:0.92;}
+
+/* PERMISSION BANNER */
+.perm-banner{background:#FEF3C7;border:1px solid #FDE68A;border-radius:12px;padding:10px 13px;margin:0 14px 10px;font-size:11px;color:#92400E;font-weight:600;display:none;align-items:center;gap:8px;}
+.perm-banner.show{display:flex;}
+.perm-btn{margin-left:auto;background:#D97706;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="modal-ov" id="splash">
+  <div class="modal-box">
+    <div class="modal-ico">🌙</div>
+    <div class="modal-title">Sleep Tech Sync</div>
+    <div class="demo-banner">⚠️ DEMO — Aplicación en desarrollo</div>
+    <div class="modal-desc">
+      Aplicación de monitoreo de sueño que registra
+      <strong>sonido (ronquidos)</strong>,
+      <strong>movimiento</strong> y
+      <strong>pulso cardíaco</strong>
+      usando los sensores del celular o un módulo Arduino vía Bluetooth.
+      Los datos se guardan localmente por sesión.
+    </div>
+    <div class="modal-credit">
+      <p>
+        <strong>Desarrollado por:</strong><br/>
+        Luis Fabian Hugo Huamani Flores<br/>
+        <strong>Curso:</strong><br/>
+        Fundamentos de Infraestructura de<br/>Tecnologías de la Información
+      </p>
+    </div>
+    <button class="modal-btn" onclick="closeSplash()">Entrar a la app ➜</button>
+  </div>
+</div>
+
+<div class="phone">
+
+  <!-- ═══════════ HOME ═══════════ -->
+  <div class="screen active" id="sc-home">
+    <div class="hdr">
+      <div class="logorow">
+        <div class="logodot">🌙</div>
+        <div>
+          <div class="logoname">Sleep Tech Sync</div>
+          <div class="logosub">Monitor de sueño</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="hero-date" id="hero-date">SIN SESIONES AÚN</div>
+      <div class="hero-val" id="hero-val" style="font-size:18px;color:rgba(255,255,255,0.7)">— Sin datos —</div>
+      <div class="hero-lbl" id="hero-lbl">Última sesión registrada</div>
+      <div class="pills" id="hero-pills"></div>
+    </div>
+
+    <div class="mgrid" id="home-metrics" style="display:none">
+      <div class="mc">
+        <div class="mc-ico">🔊</div>
+        <div class="mc-val" style="color:var(--snore)" id="m-db">--<span class="mc-unit"> dB</span></div>
+        <div class="mc-lbl">dB Prom.</div>
+      </div>
+      <div class="mc">
+        <div class="mc-ico">😤</div>
+        <div class="mc-val" style="color:var(--accent4)" id="m-snore">--<span class="mc-unit"> ev.</span></div>
+        <div class="mc-lbl">Ronquidos</div>
+      </div>
+      <div class="mc">
+        <div class="mc-ico">🏃</div>
+        <div class="mc-val" style="font-size:13px;line-height:1.3" id="m-mov">--</div>
+        <div class="mc-lbl">Movimiento</div>
+      </div>
+      <div class="mc">
+        <div class="mc-ico">⏱️</div>
+        <div class="mc-val" style="color:var(--accent);font-size:16px" id="m-dur">--</div>
+        <div class="mc-lbl">Duración</div>
+      </div>
+    </div>
+
+    <div id="home-snore-sec" style="display:none">
+      <div class="st">Ronquidos de la última sesión</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">😤 Eventos de ronquido</span>
+          <span style="font-size:10px;background:#FEF3C7;color:#92400E;padding:3px 9px;border-radius:20px;font-weight:700" id="snore-badge">0 ev.</span>
+        </div>
+        <div id="snore-log-home"></div>
+      </div>
+    </div>
+
+    <div id="home-week" style="display:none">
+      <div class="st">Promedio semanal</div>
+      <div class="wgrid">
+        <div class="wstat">
+          <div class="wlbl">Duración prom.</div>
+          <div class="wval" style="color:var(--accent)" id="w-dur">--</div>
+        </div>
+        <div class="wstat">
+          <div class="wlbl">Ronquidos / noche</div>
+          <div class="wval" style="color:var(--snore)" id="w-snore">--</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MONITOR ═══════════ -->
+  <div class="screen" id="sc-monitor">
+    <div class="hdr">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text2)">Monitoreo</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px">Configurar y comenzar sesión</div>
+      </div>
+      <div class="live" id="live-badge">
+        <div class="live-dot"></div>
+        <span class="live-txt">EN VIVO</span>
+      </div>
+    </div>
+
+    <!-- Permiso micrófono -->
+    <div class="perm-banner" id="perm-mic-banner">
+      ⚠️ Sin permiso de micrófono
+      <button class="perm-btn" onclick="requestMic()">Permitir</button>
+    </div>
+    <!-- Permiso movimiento (iOS) -->
+    <div class="perm-banner" id="perm-mov-banner">
+      ⚠️ Toca para activar el sensor de movimiento (iOS)
+      <button class="perm-btn" onclick="requestMotion()">Activar</button>
+    </div>
+
+    <div class="st">Modo de captura</div>
+    <div class="mtoggle">
+      <button class="mbtn on" id="btn-phone" onclick="setMode('phone')">📱 Celular</button>
+      <button class="mbtn" id="btn-ard" onclick="setMode('arduino')">📡 Arduino BLE</button>
+    </div>
+
+    <!-- ── PHONE ── -->
+    <div id="phone-mode">
+      <div class="st">Sensores del celular</div>
+      <div class="sgrid">
+        <div class="sc">
+          <div class="sc-name">Micrófono</div>
+          <div><span class="sc-val" style="color:var(--snore)" id="p-db">--</span><span class="sc-unit"> dB</span></div>
+          <div class="sc-st" id="p-db-st">Inactivo</div>
+        </div>
+        <div class="sc">
+          <div class="sc-name">Ronquidos</div>
+          <div><span class="sc-val" style="color:var(--accent4)" id="p-snore">0</span><span class="sc-unit"> ev.</span></div>
+          <div class="sc-st">Esta sesión</div>
+        </div>
+        <div class="sc sc-full">
+          <div class="sc-name">Movimiento (acelerómetro)</div>
+          <div id="p-mov-tag" class="mov-tag no">Sin movimiento</div>
+          <div class="sc-st" id="p-mov-st" style="margin-top:6px">Inactivo</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:11px;">🔊 Nivel de sonido en tiempo real</div>
+        <div class="db-row">
+          <div class="db-bg">
+            <div class="db-fill" id="p-db-fill" style="width:0%;background:var(--accent3)"></div>
+            <div class="db-thr" id="p-thr-line" style="left:40%"></div>
+          </div>
+          <span class="db-num" id="p-db-num" style="color:var(--accent3)">-- dB</span>
+        </div>
+        <div class="sst quiet" id="p-sst">✅ Silencioso</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:11px;">🎚️ Umbral de ronquido</div>
+        <div class="thr-row">
+          <span class="thr-lbl">Umbral dB</span>
+          <div class="thr-ticks" id="p-ticks"></div>
+          <span class="thr-val" id="p-thr-val">60 dB</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Si el volumen supera este valor se registra como ronquido</div>
+      </div>
+    </div>
+
+    <!-- ── ARDUINO ── -->
+    <div id="arduino-mode" style="display:none">
+      <div class="st">Dispositivo Arduino</div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">📡 Bluetooth BLE</span>
+          <span class="bt-badge bt-dis" id="bt-badge">Desconectado</span>
+        </div>
+        <div class="bt-dev" onclick="simConnect()">
+          <div class="bt-ico">🔩</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:13px;font-weight:700;color:var(--text2)">SleepTech-Arduino</div>
+            <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">00:1A:7D:DA:71:13</div>
+          </div>
+          <span style="font-size:10px;color:var(--accent3);font-weight:700;flex-shrink:0" id="bt-rssi">−72 dBm</span>
+        </div>
+        <button class="scan-btn" id="scan-btn" onclick="simScan()">🔄 Escanear dispositivos</button>
+      </div>
+
+      <div class="st">Sensores Arduino</div>
+      <div class="sgrid">
+        <div class="sc">
+          <div class="sc-name">Pulso</div>
+          <div><span class="sc-val" style="color:var(--danger)" id="a-hr">--</span><span class="sc-unit"> bpm</span></div>
+          <div class="sc-st" id="a-hr-st">Sin señal</div>
+        </div>
+        <div class="sc">
+          <div class="sc-name">Sonido</div>
+          <div><span class="sc-val" style="color:var(--snore)" id="a-snd">--</span><span class="sc-unit"> dB</span></div>
+          <div class="sc-st" id="a-snd-st">Micrófono</div>
+        </div>
+        <div class="sc">
+          <div class="sc-name">Ronquidos</div>
+          <div><span class="sc-val" style="color:var(--accent4)" id="a-snore">0</span><span class="sc-unit"> ev.</span></div>
+          <div class="sc-st">Esta sesión</div>
+        </div>
+        <div class="sc">
+          <div class="sc-name">Movimiento</div>
+          <div id="a-mov-tag" class="mov-tag no" style="font-size:11px;padding:4px 8px">Sin movimiento</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:11px;">🔊 Sonido desde Arduino</div>
+        <div class="db-row">
+          <div class="db-bg">
+            <div class="db-fill" id="a-db-fill" style="width:0%;background:var(--accent3)"></div>
+            <div class="db-thr" id="a-thr-line" style="left:40%"></div>
+          </div>
+          <span class="db-num" id="a-db-num" style="color:var(--accent3)">-- dB</span>
+        </div>
+        <div class="sst quiet" id="a-sst">✅ Silencioso</div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:11px;">🎚️ Umbral de ronquido</div>
+        <div class="thr-row">
+          <span class="thr-lbl">Umbral dB</span>
+          <div class="thr-ticks" id="a-ticks"></div>
+          <span class="thr-val" id="a-thr-val">60 dB</span>
+        </div>
+        <div style="font-size:11px;color:var(--muted)">Si el sonido del Arduino supera este valor se registra como ronquido</div>
+      </div>
+
+      <div class="infobox">
+        ℹ️ El Arduino debe enviar datos en formato:<br/>
+        <code>HR:72,MOV:1,SND:45\n</code><br/>
+        <code>MOV:1</code> = movimiento detectado &nbsp;|&nbsp; <code>MOV:0</code> = sin movimiento
+      </div>
+    </div>
+
+    <button class="main-btn go" id="main-btn" onclick="toggleMonitor()">🌙 Comenzar monitoreo</button>
+  </div>
+
+  <!-- ═══════════ HISTORY ═══════════ -->
+  <div class="screen" id="sc-history">
+    <div class="hdr">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text2)">Historial</div>
+        <div style="font-size:11px;color:var(--muted)">Sesiones guardadas por día</div>
+      </div>
+      <button onclick="exportCSV()" style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;">
+        📥 CSV
+      </button>
+    </div>
+    <div id="hist-list">
+      <div style="text-align:center;padding:50px 20px;color:var(--muted)">
+        <div style="font-size:40px;margin-bottom:12px">🌙</div>
+        <div style="font-size:14px;font-weight:700;color:var(--text2)">Sin sesiones aún</div>
+        <div style="font-size:12px;margin-top:5px">Ve a Monitor y comienza tu primera sesión</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SETTINGS ═══════════ -->
+  <div class="screen" id="sc-settings">
+    <div class="hdr">
+      <div>
+        <div style="font-size:17px;font-weight:800;color:var(--text2)">Ajustes</div>
+        <div style="font-size:11px;color:var(--muted)">Configuración general</div>
+      </div>
+    </div>
+
+    <div class="st">Sensores</div>
+    <div class="sitem">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div class="sico" style="background:#FEF3C7">🎙️</div>
+        <div style="min-width:0"><div class="sname">Micrófono</div><div class="ssub">Detección de ronquidos por volumen</div></div>
+      </div>
+      <button class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="tog-th"></div></button>
+    </div>
+    <div class="sitem">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div class="sico" style="background:#ECFDF5">🏃</div>
+        <div style="min-width:0"><div class="sname">Acelerómetro</div><div class="ssub">Detección de movimiento durante el sueño</div></div>
+      </div>
+      <button class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="tog-th"></div></button>
+    </div>
+
+    <div class="st">Alertas</div>
+    <div class="sitem">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div class="sico" style="background:#FEF3C7">🔔</div>
+        <div style="min-width:0"><div class="sname">Notificar ronquidos</div><div class="ssub">Vibración al detectar un ronquido</div></div>
+      </div>
+      <button class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="tog-th"></div></button>
+    </div>
+    <div class="sitem">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div class="sico" style="background:#FEE2E2">❤️</div>
+        <div style="min-width:0"><div class="sname">Alerta taquicardia</div><div class="ssub">Notificar si HR &gt; 100 bpm (Arduino)</div></div>
+      </div>
+      <button class="tog on" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="tog-th"></div></button>
+    </div>
+
+    <div class="st">Bluetooth / Arduino</div>
+    <div class="sitem">
+      <div style="display:flex;align-items:center;gap:11px;flex:1;min-width:0">
+        <div class="sico" style="background:#EDE9FE">📡</div>
+        <div style="min-width:0"><div class="sname">Auto-conectar</div><div class="ssub">Conectar Arduino al iniciar sesión</div></div>
+      </div>
+      <button class="tog off" onclick="this.classList.toggle('on');this.classList.toggle('off')"><div class="tog-th"></div></button>
+    </div>
+
+    <div class="st">Acerca de</div>
+    <div class="about-card">
+      <div style="font-size:36px;margin-bottom:10px">🌙</div>
+      <div style="font-size:16px;font-weight:800;color:var(--text2);margin-bottom:4px">Sleep Tech Sync</div>
+      <div style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-bottom:14px">v1.0 · DEMO</div>
+      <div style="width:100%;height:1px;background:var(--border);margin-bottom:14px"></div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.9">
+        <strong style="color:var(--text2)">Desarrollado por:</strong><br/>
+        Luis Fabian Hugo Huamani Flores<br/>
+        <strong style="color:var(--text2)">Curso:</strong><br/>
+        Fundamentos de Infraestructura de<br/>Tecnologías de la Información
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bnav">
+    <div class="ni active" id="nav-home" onclick="goTo('home')"><div class="ni-icon">🏠</div><span>Inicio</span></div>
+    <div class="ni" id="nav-monitor" onclick="goTo('monitor')"><div class="ni-icon">🌙</div><span>Monitor</span></div>
+    <div class="ni" id="nav-history" onclick="goTo('history')"><div class="ni-icon">📊</div><span>Historial</span></div>
+    <div class="ni" id="nav-settings" onclick="goTo('settings')"><div class="ni-icon">⚙️</div><span>Ajustes</span></div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────
+let mode = 'phone';
+let monitoring = false;
+let pThr = 60, aThr = 60;
+let sessions = JSON.parse(localStorage.getItem('sts_v4') || '[]');
+let cur = null;
+let lastSnore = 0;
+let snoreTimer = null;
+let movTimer = null;
+let ardMovTimer = null;
+let micStream = null;
+let audioCtx = null;
+let analyser = null;
+let micPoll = null;
+let motionActive = false;
+let lastAccel = { x: 0, y: 0, z: 0 };
+const MOV_THRESHOLD = 1.2; // m/s² diferencia para detectar movimiento
+
+// ─────────────────────────────────────────
+//  SPLASH
+// ─────────────────────────────────────────
+function closeSplash() {
+  document.getElementById('splash').style.display = 'none';
+  renderHome();
+  renderHistory();
+  checkPermissions();
+}
+
+// ─────────────────────────────────────────
+//  PERMISOS
+// ─────────────────────────────────────────
+function checkPermissions() {
+  // DeviceMotionEvent: iOS 13+ necesita permiso explícito
+  if (typeof DeviceMotionEvent !== 'undefined' &&
+      typeof DeviceMotionEvent.requestPermission === 'function') {
+    document.getElementById('perm-mov-banner').classList.add('show');
+  } else {
+    startMotionListener();
+  }
+}
+
+async function requestMic() {
+  try {
+    await navigator.mediaDevices.getUserMedia({ audio: true });
+    document.getElementById('perm-mic-banner').classList.remove('show');
+  } catch(e) {
+    alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
+  }
+}
+
+async function requestMotion() {
+  try {
+    const res = await DeviceMotionEvent.requestPermission();
+    if (res === 'granted') {
+      document.getElementById('perm-mov-banner').classList.remove('show');
+      startMotionListener();
+    }
+  } catch(e) {
+    alert('No se pudo acceder al sensor de movimiento.');
+  }
+}
+
+// ─────────────────────────────────────────
+//  ACELERÓMETRO REAL (DeviceMotion)
+// ─────────────────────────────────────────
+function startMotionListener() {
+  if (motionActive) return;
+  motionActive = true;
+  window.addEventListener('devicemotion', handleMotion);
+}
+
+function stopMotionListener() {
+  motionActive = false;
+  window.removeEventListener('devicemotion', handleMotion);
+}
+
+function handleMotion(e) {
+  if (!monitoring || mode !== 'phone') return;
+  const acc = e.accelerationIncludingGravity;
+  if (!acc) return;
+
+  const dx = Math.abs((acc.x || 0) - lastAccel.x);
+  const dy = Math.abs((acc.y || 0) - lastAccel.y);
+  const dz = Math.abs((acc.z || 0) - lastAccel.z);
+  lastAccel = { x: acc.x || 0, y: acc.y || 0, z: acc.z || 0 };
+
+  const delta = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+  if (delta > MOV_THRESHOLD) {
+    if (cur) cur.movDetections++;
+    const tag = document.getElementById('p-mov-tag');
+    tag.className = 'mov-tag yes';
+    tag.textContent = '✅ Movimiento detectado';
+    clearTimeout(movTimer);
+    movTimer = setTimeout(() => {
+      tag.className = 'mov-tag no';
+      tag.textContent = 'Sin movimiento';
+    }, 2500);
+  }
+}
+
+// ─────────────────────────────────────────
+//  MICRÓFONO REAL (Web Audio API)
+// ─────────────────────────────────────────
+async function startMic() {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createMediaStreamSource(micStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    micPoll = setInterval(() => {
+      if (!monitoring) return;
+      analyser.getByteFrequencyData(data);
+      const avg = data.reduce((a,b) => a+b, 0) / data.length;
+      // Mapear 0-255 → 0-100 dB aproximado
+      const db = Math.round(avg * 100 / 255);
+      onMicLevel(db);
+    }, 400);
+  } catch(e) {
+    // Si no hay permiso, mostrar banner
+    document.getElementById('perm-mic-banner').classList.add('show');
+  }
+}
+
+function stopMic() {
+  if (micPoll) { clearInterval(micPoll); micPoll = null; }
+  if (analyser) { analyser.disconnect(); analyser = null; }
+  if (audioCtx) { audioCtx.close(); audioCtx = null; }
+  if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+}
+
+function onMicLevel(db) {
+  if (cur) cur.dbReadings.push(db);
+  document.getElementById('p-db').textContent = db;
+  updateBar('p-db-fill', 'p-db-num', db, pThr);
+  if (db >= pThr) checkSnore(db, 'p-sst', 'p-snore', true);
+}
+
+// ─────────────────────────────────────────
+//  NAV
+// ─────────────────────────────────────────
+function goTo(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('active'));
+  document.getElementById('sc-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'history') renderHistory();
+  if (name === 'home') renderHome();
+}
+
+// ─────────────────────────────────────────
+//  MODE
+// ─────────────────────────────────────────
+function setMode(m) {
+  if (monitoring) stopMonitor();
+  mode = m;
+  document.getElementById('btn-phone').classList.toggle('on', m === 'phone');
+  document.getElementById('btn-ard').classList.toggle('on', m === 'arduino');
+  document.getElementById('phone-mode').style.display = m === 'phone' ? 'block' : 'none';
+  document.getElementById('arduino-mode').style.display = m === 'arduino' ? 'block' : 'none';
+}
+
+// ─────────────────────────────────────────
+//  THRESHOLD TICKS
+// ─────────────────────────────────────────
+function buildTicks(cid, vid, lid, init, cb) {
+  const c = document.getElementById(cid);
+  c.innerHTML = '';
+  [40,50,60,70,80,90].forEach(v => {
+    const t = document.createElement('div');
+    t.className = 'ttick' + (v === init ? ' on' : '');
+    t.textContent = v;
+    t.onclick = () => {
+      c.querySelectorAll('.ttick').forEach(x => x.classList.remove('on'));
+      t.classList.add('on');
+      document.getElementById(vid).textContent = v + ' dB';
+      if (lid) document.getElementById(lid).style.left = ((v-40)/50*100) + '%';
+      cb(v);
+    };
+    c.appendChild(t);
+  });
+}
+buildTicks('p-ticks','p-thr-val','p-thr-line', 60, v => pThr = v);
+buildTicks('a-ticks','a-thr-val','a-thr-line', 60, v => aThr = v);
+
+// ─────────────────────────────────────────
+//  MONITOR START / STOP
+// ─────────────────────────────────────────
+function toggleMonitor() { monitoring ? stopMonitor() : startMonitor(); }
+
+async function startMonitor() {
+  monitoring = true;
+  cur = { mode, startTime: Date.now(), dbReadings: [], movDetections: 0, snoreEvents: [] };
+  lastSnore = 0;
+
+  document.getElementById('main-btn').className = 'main-btn stop';
+  document.getElementById('main-btn').innerHTML = '⏹ Detener monitoreo';
+  document.getElementById('live-badge').classList.add('show');
+  document.getElementById('p-snore').textContent = '0';
+  document.getElementById('a-snore').textContent = '0';
+
+  if (mode === 'phone') {
+    document.getElementById('p-db-st').textContent = 'Activo';
+    document.getElementById('p-db-st').style.color = 'var(--accent3)';
+    document.getElementById('p-mov-st').textContent = 'Activo';
+    document.getElementById('p-mov-st').style.color = 'var(--accent3)';
+    await startMic();
+    startMotionListener();
+  }
+}
+
+function stopMonitor() {
+  monitoring = false;
+  stopMic();
+
+  document.getElementById('main-btn').className = 'main-btn go';
+  document.getElementById('main-btn').innerHTML = '🌙 Comenzar monitoreo';
+  document.getElementById('live-badge').classList.remove('show');
+
+  // Guardar sesión
+  if (cur && cur.dbReadings.length > 0) {
+    const session = {
+      id: cur.startTime,
+      date: new Date(cur.startTime).toISOString(),
+      mode: cur.mode,
+      durationSeconds: Math.round((Date.now() - cur.startTime) / 1000),
+      avgDb: avg(cur.dbReadings),
+      movementDetected: cur.movDetections > 0,
+      movementCount: cur.movDetections,
+      snoreCount: cur.snoreEvents.length,
+      snoreEvents: cur.snoreEvents,
+    };
+    sessions.unshift(session);
+    localStorage.setItem('sts_v4', JSON.stringify(sessions));
+    renderHome();
+  }
+  cur = null;
+  resetUI();
+}
+
+function resetUI() {
+  document.getElementById('p-db').textContent = '--';
+  document.getElementById('p-db-fill').style.width = '0%';
+  document.getElementById('p-db-num').textContent = '-- dB';
+  document.getElementById('p-sst').className = 'sst quiet';
+  document.getElementById('p-sst').textContent = '✅ Silencioso';
+  document.getElementById('p-db-st').textContent = 'Inactivo';
+  document.getElementById('p-db-st').style.color = 'var(--muted)';
+  document.getElementById('p-mov-st').textContent = 'Inactivo';
+  document.getElementById('p-mov-st').style.color = 'var(--muted)';
+  const tag = document.getElementById('p-mov-tag');
+  tag.className = 'mov-tag no'; tag.textContent = 'Sin movimiento';
+  // Arduino
+  ['a-hr','a-snd'].forEach(id => document.getElementById(id).textContent = '--');
+  document.getElementById('a-db-fill').style.width = '0%';
+  document.getElementById('a-db-num').textContent = '-- dB';
+  document.getElementById('a-sst').className = 'sst quiet';
+  document.getElementById('a-sst').textContent = '✅ Silencioso';
+  document.getElementById('a-hr-st').textContent = 'Sin señal';
+  document.getElementById('a-hr-st').style.color = 'var(--muted)';
+  const atag = document.getElementById('a-mov-tag');
+  atag.className = 'mov-tag no'; atag.style.fontSize = '11px'; atag.style.padding = '4px 8px';
+  atag.textContent = 'Sin movimiento';
+}
+
+// ─────────────────────────────────────────
+//  SNORE CHECK
+// ─────────────────────────────────────────
+function checkSnore(db, sstId, cntId, save) {
+  const now = Date.now();
+  if (now - lastSnore < 3000) return;
+  lastSnore = now;
+  if (save && cur) cur.snoreEvents.push({ time: new Date().toISOString(), db });
+  const cnt = parseInt(document.getElementById(cntId).textContent || '0') + 1;
+  document.getElementById(cntId).textContent = cnt;
+  const sst = document.getElementById(sstId);
+  sst.className = 'sst snoring';
+  sst.textContent = '😤 ¡Ronquido detectado! ' + db + ' dB';
+  clearTimeout(snoreTimer);
+  snoreTimer = setTimeout(() => {
+    sst.className = 'sst quiet';
+    sst.textContent = '✅ Silencioso';
+  }, 2500);
+}
+
+// ─────────────────────────────────────────
+//  DB BAR UPDATE
+// ─────────────────────────────────────────
+function updateBar(fillId, numId, db, thr) {
+  const pct = Math.min(100, Math.round(((db-10)/80)*100));
+  const over = db >= thr;
+  const col = over ? 'var(--snore)' : 'var(--accent3)';
+  document.getElementById(fillId).style.width = pct + '%';
+  document.getElementById(fillId).style.background = col;
+  document.getElementById(numId).style.color = col;
+  document.getElementById(numId).textContent = db + ' dB';
+}
+
+// ─────────────────────────────────────────
+//  BLUETOOTH SIMULATION (Arduino no disponible aún)
+// ─────────────────────────────────────────
+let ardTicker = null;
+function simConnect() {
+  const b = document.getElementById('bt-badge');
+  b.textContent = 'Conectando...'; b.className = 'bt-badge bt-dis';
+  setTimeout(() => {
+    b.textContent = 'Conectado'; b.className = 'bt-badge bt-con';
+    document.getElementById('bt-rssi').textContent = '−48 dBm';
+    if (monitoring && mode === 'arduino') startArdSim();
+  }, 1800);
+}
+
+function startArdSim() {
+  if (ardTicker) return;
+  ardTicker = setInterval(() => {
+    if (!monitoring || mode !== 'arduino') { clearInterval(ardTicker); ardTicker = null; return; }
+    const isSnore = Math.random() < 0.09;
+    const db = isSnore ? aThr + Math.round(Math.random()*18+2) : Math.round(Math.random()*26+10);
+    const hr = 58 + Math.round(Math.random()*16);
+    const movDet = Math.random() < 0.12;
+    if (cur) {
+      cur.dbReadings.push(db);
+      if (movDet) cur.movDetections++;
+    }
+    document.getElementById('a-hr').textContent = hr;
+    document.getElementById('a-hr-st').textContent = 'Recibiendo';
+    document.getElementById('a-hr-st').style.color = 'var(--accent3)';
+    document.getElementById('a-snd').textContent = db;
+    document.getElementById('a-snd-st').textContent = 'Activo';
+    updateBar('a-db-fill','a-db-num', db, aThr);
+    if (db >= aThr) checkSnore(db, 'a-sst', 'a-snore', true);
+    const atag = document.getElementById('a-mov-tag');
+    if (movDet) {
+      atag.className = 'mov-tag yes'; atag.textContent = '✅ Detectado';
+      clearTimeout(ardMovTimer);
+      ardMovTimer = setTimeout(() => { atag.className='mov-tag no'; atag.textContent='Sin movimiento'; }, 2200);
+    }
+  }, 900);
+}
+
+function simScan() {
+  const btn = document.getElementById('scan-btn');
+  btn.innerHTML = '<span style="display:inline-block;animation:spin 1s linear infinite">🔄</span> Escaneando...';
+  setTimeout(() => { btn.innerHTML = '🔄 Escanear dispositivos'; }, 2200);
+}
+
+// ─────────────────────────────────────────
+//  HOME RENDER
+// ─────────────────────────────────────────
+function renderHome() {
+  if (!sessions.length) return;
+  const s = sessions[0];
+  const d = new Date(s.date);
+  const days = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+  document.getElementById('hero-date').textContent =
+    days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' · ÚLTIMA SESIÓN';
+  const hv = document.getElementById('hero-val');
+  hv.textContent = fmtDur(s.durationSeconds);
+  hv.style.fontSize = '34px'; hv.style.color = '#fff';
+  document.getElementById('hero-lbl').textContent = 'Duración de la sesión';
+  document.getElementById('hero-pills').innerHTML =
+    `<span class="pill">😤 ${s.snoreCount} ronquidos</span>` +
+    `<span class="pill">🔊 ${s.avgDb} dB</span>` +
+    `<span class="pill">${s.movementDetected ? '🏃 Con movimiento' : '😴 Sin movimiento'}</span>`;
+
+  document.getElementById('home-metrics').style.display = 'grid';
+  document.getElementById('m-db').innerHTML = `${s.avgDb}<span class="mc-unit"> dB</span>`;
+  document.getElementById('m-db').style.color = 'var(--snore)';
+  document.getElementById('m-snore').innerHTML = `${s.snoreCount}<span class="mc-unit"> ev.</span>`;
+  document.getElementById('m-snore').style.color = 'var(--accent4)';
+
+  const movEl = document.getElementById('m-mov');
+  movEl.textContent = s.movementDetected ? 'Detectado' : 'Sin movimiento';
+  movEl.style.color = s.movementDetected ? 'var(--accent3)' : 'var(--muted)';
+  movEl.style.fontSize = '13px';
+
+  document.getElementById('m-dur').textContent = fmtDur(s.durationSeconds);
+  document.getElementById('m-dur').style.color = 'var(--accent)';
+  document.getElementById('m-dur').style.fontSize = '16px';
+
+  if (s.snoreEvents && s.snoreEvents.length > 0) {
+    document.getElementById('home-snore-sec').style.display = 'block';
+    document.getElementById('snore-badge').textContent = s.snoreCount + ' ev.';
+    const log = document.getElementById('snore-log-home');
+    log.innerHTML = '';
+    s.snoreEvents.slice(0,6).forEach(ev => {
+      const pct = Math.min(100, Math.round(((ev.db-20)/70)*100));
+      const t = new Date(ev.time);
+      const ts = t.getHours().toString().padStart(2,'0') + ':' + t.getMinutes().toString().padStart(2,'0');
+      log.innerHTML += `<div class="snore-row">
+        <span class="snore-time">${ts}</span>
+        <div class="snore-bg"><div class="snore-fill" style="width:${pct}%"></div></div>
+        <span class="snore-db">${Math.round(ev.db)} dB</span>
+      </div>`;
+    });
+  } else {
+    document.getElementById('home-snore-sec').style.display = 'none';
+  }
+
+  if (sessions.length >= 2) {
+    document.getElementById('home-week').style.display = 'block';
+    const sl = sessions.slice(0,7);
+    document.getElementById('w-snore').textContent =
+      (sl.reduce((a,b)=>a+(b.snoreCount||0),0)/sl.length).toFixed(1);
+    document.getElementById('w-dur').textContent =
+      fmtDur(Math.round(sl.reduce((a,b)=>a+(b.durationSeconds||0),0)/sl.length));
+  }
+}
+
+// ─────────────────────────────────────────
+//  HISTORY RENDER
+// ─────────────────────────────────────────
+function renderHistory() {
+  const list = document.getElementById('hist-list');
+  if (!sessions.length) {
+    list.innerHTML = `<div style="text-align:center;padding:50px 20px;color:var(--muted)">
+      <div style="font-size:40px;margin-bottom:12px">🌙</div>
+      <div style="font-size:14px;font-weight:700;color:var(--text2)">Sin sesiones aún</div>
+      <div style="font-size:12px;margin-top:5px">Ve a Monitor y comienza tu primera sesión</div>
+    </div>`; return;
+  }
+  const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  list.innerHTML = sessions.map(s => {
+    const d = new Date(s.date);
+    const modeC = s.mode==='arduino'?'#7C3AED':'var(--accent)';
+    const modeBg = s.mode==='arduino'?'#EDE9FE':'#EFF6FF';
+    const modeLabel = s.mode==='arduino'?'📡 Arduino':'📱 Celular';
+    return `<div class="hitem">
+      <div class="hdate"><div class="hday">${d.getDate()}</div><div class="hmonth">${months[d.getMonth()]}</div></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:5px">
+          <span style="font-size:14px;font-weight:800;color:var(--text2)">${fmtDur(s.durationSeconds)}</span>
+          <span class="hbadge" style="background:${modeBg};color:${modeC}">${modeLabel}</span>
+        </div>
+        <div class="hrow">
+          <span class="htag">😤 ${s.snoreCount} ronquidos</span>
+          <span class="htag">🔊 ${s.avgDb} dB</span>
+        </div>
+        <div style="font-size:11px;margin-bottom:3px;font-weight:600;color:${s.movementDetected?'var(--accent3)':'var(--muted)'}">
+          ${s.movementDetected?'🏃 Movimiento detectado':'😴 Sin movimiento'}
+        </div>
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">
+          ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')} · ${d.toLocaleDateString('es-PE')}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+//  CSV EXPORT
+// ─────────────────────────────────────────
+function exportCSV() {
+  if (!sessions.length) { alert('No hay sesiones para exportar.'); return; }
+  let csv = 'Fecha,Hora,Duracion (min),dB Prom,Movimiento Detectado,Veces Movimiento,Ronquidos,Modo\n';
+  sessions.forEach(s => {
+    const d = new Date(s.date);
+    csv += `${d.toLocaleDateString('es-PE')},`;
+    csv += `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')},`;
+    csv += `${Math.round((s.durationSeconds||0)/60)},${s.avgDb},`;
+    csv += `${s.movementDetected?'Si':'No'},${s.movementCount||0},${s.snoreCount},${s.mode}\n`;
+  });
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'SleepTechSync_historial.csv';
+  a.click();
+}
+
+// ─────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────
+function avg(arr) {
+  return arr.length ? parseFloat((arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1)) : 0;
+}
+function fmtDur(s) {
+  if (!s || s <= 0) return '0h 0m';
+  return `${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m`;
+}
+</script>
+</body>
+</html>
